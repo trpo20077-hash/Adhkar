@@ -1510,6 +1510,7 @@ body.has-back-btn :is(#app-sections-fullscreen-modal,#challenges-modal,#rakat-co
 .kh-ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(201,167,94,.14);color:#C9A75E;font-size:18px;flex:0 0 auto}
 .kh-meta{flex:1;font-size:12.5px;opacity:.6;font-weight:700}
 .kh-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(201,167,94,.12);color:#C9A75E;font-size:12px;font-weight:800}
+.kh-chip.done{background:rgba(52,168,83,.13);color:#2f9e55}.kh-chip.done i{background:#2f9e55}
 .kh-chip i,.kh-cnt i{width:7px;height:7px;border-radius:50%;background:#C9A75E;display:inline-block}
 .kh-tx{margin:12px 2px 10px;font-size:15px;line-height:1.85;font-weight:700;word-break:break-word}
 .kh-foot{display:flex;align-items:center;justify-content:space-between}
@@ -5013,13 +5014,14 @@ async function loadFatihaLocalList() {
     const visibleList = deceasedList.filter(item => !reportedIds.includes(item.id));
 
 
-    const mineList = visibleList.filter(it => it.created_by && it.created_by === myDeviceId);
+    const readIds = (() => { try { return JSON.parse(localStorage.getItem('hqb_kh_read')) || []; } catch (e) { return []; } })().map(String);
+    const mineList = readIds.map(id => visibleList.find(it => String(it.id) === id)).filter(Boolean);
     const list = hqbKhTabNow === 'mine' ? mineList : visibleList;
     const cnt = document.getElementById('kh-count'); if (cnt) cnt.innerText = String(list.length);
     const st = document.getElementById('kh-sec-title'); if (st) st.innerText = hqbKhTabNow === 'mine' ? 'ختماتي' : 'الختمات المتاحة';
     if (!list.length) {
         container.innerHTML = hqbKhTabNow === 'mine'
-            ? `<div class="kh-empty"><i class="fa-solid fa-book-open"></i><p>لم تنشئ ختمة بعد.</p><button class="kh-btn" onclick="playClickSound(); hqbKhAdd(true)"><i class="fa-solid fa-plus ml-1"></i>ختمة جديدة</button></div>`
+            ? `<div class="kh-empty"><i class="fa-solid fa-book-open"></i><p>لم تقرأ الفاتحة لأحد بعد.</p><p style="font-size:12px">اقرأ لأي اسم من «الكل» ويظهر هنا.</p></div>`
             : `<div class="kh-empty"><i class="fa-solid fa-book-open"></i><p>لا توجد ختمات بعد.</p></div>`;
         return;
     }
@@ -5032,7 +5034,7 @@ async function loadFatihaLocalList() {
                 <div class="kh-top">
                     <span class="kh-ic"><i class="fa-solid fa-book-open"></i></span>
                     <span class="kh-meta">الفاتحة · غير محدود</span>
-                    <span class="kh-chip"><i></i>قيد التقدم</span>
+                    ${hqbKhTabNow === 'mine' ? '<span class="kh-chip done"><i></i>تمت القراءة</span>' : '<span class="kh-chip"><i></i>قيد التقدم</span>'}
                 </div>
                 <p class="kh-tx">الفاتحة على روح ${prefix} ${escapeHTML(item.name)}</p>
                 <div class="kh-foot">
@@ -5109,7 +5111,7 @@ async function addDeceasedCloud() {
 
     nameInput.value = "";
     hqbKhAdd(false);
-    hqbKhTabNow = 'mine'; ['all', 'mine'].forEach(k => { const b = document.getElementById('kh-tab-' + k); if (b) b.classList.toggle('on', k === 'mine'); });
+    hqbKhTabNow = 'all'; ['all', 'mine'].forEach(k => { const b = document.getElementById('kh-tab-' + k); if (b) b.classList.toggle('on', k === 'all'); });
     await loadFatihaLocalList();
     showToast("تم إنشاء الختمة");
 }
@@ -5203,6 +5205,8 @@ async function finishReadingFatiha() {
         }
 
         activeDeceasedPerson.reads_count = newReads;
+        // «ختماتي»: الأسماء التي قرأتَ لها الفاتحة، محفوظة على هذا الهاتف فقط
+        try { const rd = hqbLS('hqb_kh_read', []).filter(x => String(x) !== String(activeDeceasedPerson.id)); rd.unshift(activeDeceasedPerson.id); hqbSaveLS('hqb_kh_read', rd.slice(0, 300)); } catch (e) {}
         showToast(`تقبل الله، إجمالي القراءات: ${toEasternArabicDigits(newReads)}`);
     }
 
