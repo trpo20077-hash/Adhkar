@@ -9486,14 +9486,12 @@ const HQB_SITE_URL = 'https://trpo20077-hash.github.io/Adhkar/haram-page.html';
 const HQB_PLAY_PACKAGE = 'com.zainabali.haram';
 async function hqbShareApp() {
     playClickSound();
-    // نافذة المشاركة الأصلية في الهاتف: تظهر فيها إنستغرام وواتساب وتيليجرام وغيرها، ويختار المستخدم الصديق مباشرة
-    const r = await hqbNativeShare({ title: 'تطبيق حرم', text: 'تطبيق حرم: القرآن الكريم والأدعية والزيارات ومواقيت الصلاة لمدن العراق، مجاني ويعمل بدون إنترنت', url: HQB_SITE_URL });
-    if (r) return;
-    // إن لم تتوفر نافذة المشاركة (متصفح الحاسوب) يفتح موقع حرم وفيه خيارات المشاركة
+    // يفتح موقع حرم وتظهر فيه نافذة المشاركة لكل المنصات مباشرة
+    const u = HQB_SITE_URL + '#share';
     let w = null;
-    try { w = window.open(HQB_SITE_URL, '_blank'); } catch (e) {}
+    try { w = window.open(u, '_blank'); } catch (e) {}
     if (w) { try { w.opener = null; } catch (e) {} }
-    else { location.href = HQB_SITE_URL; }
+    else { location.href = u; }
 }
 // زر التقييم لا يظهر إلا بعد وضع اسم الحزمة، أي بعد النشر على Google Play
 (function () { const r = document.getElementById('hqb-rate-row'); if (r && !HQB_PLAY_PACKAGE) r.style.display = 'none'; })();
