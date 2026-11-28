@@ -9773,9 +9773,11 @@ async function hqbGoogleSignIn() {
             return !!hqbSession;
         } catch (e) {
             const m = String((e && (e.code || e.message)) || '');
-            if (/CANCEL/i.test(m)) return false;
+            const det = String((e && e.message) || m).slice(0, 120);
+            try { localStorage.setItem('hqb_login_err', new Date().toISOString() + ' ' + m + ' ' + det); } catch (x) {}
+            if (/CANCEL/i.test(m)) { showToast('لم يكتمل تسجيل الدخول: ' + det); return false; }
             if (/NO_ACCOUNT/i.test(m)) { showToast('أضف حساب Google إلى هاتفك من الإعدادات ثم حاول مرة أخرى'); return false; }
-            showToast('تعذر تسجيل الدخول، حاول مرة أخرى');
+            showToast('تعذر تسجيل الدخول: ' + det);
             return false;
         }
     }
