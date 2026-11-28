@@ -252,8 +252,16 @@ footer .soc a:hover{transform:none}
 
 .nshare{height:42px;padding:0 16px;font-size:14px;margin-inline-start:auto}
 .nav .nshare + .btn{margin-inline-start:0}
-.lsel{margin-inline-start:auto;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:14px;cursor:pointer}
-.lsel option{background:#0b1016;color:#f3ebdd}
+.lsel{position:relative;margin-inline-start:auto}
+.lsel-b{height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;cursor:pointer;transition:border-color .2s,background .2s}
+.lsel-b:hover,.lsel.open .lsel-b{border-color:var(--gold);background:rgba(212,168,79,.08)}
+.lsel-b svg:first-child{color:var(--gold)}.lsel-c{opacity:.7;transition:transform .2s}.lsel.open .lsel-c{transform:rotate(180deg)}
+.lsel-m{position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:170px;padding:6px;border-radius:16px;background:rgba(14,19,26,.97);border:1px solid var(--line2);box-shadow:0 18px 40px rgba(0,0,0,.5);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .18s,visibility .18s;z-index:60}
+.lsel.open .lsel-m{opacity:1;visibility:visible;transform:none}
+.lsel-m button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 12px;border-radius:11px;font:inherit;font-size:14.5px;font-weight:700;color:#e6dbd1;cursor:pointer;text-align:start}
+.lsel-m button:hover{background:rgba(212,168,79,.1)}
+.lsel-m button i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);flex-shrink:0;position:relative}
+.lsel-m button.on{color:var(--gold)}.lsel-m button.on i{border-color:var(--gold);background:var(--gold);box-shadow:inset 0 0 0 3px #0e131a}
 .lsel + .nshare{margin-inline-start:0}
 html[lang="ckb"] body,html[lang="fa"] body{font-family:'Noto Sans Arabic','Tajawal',system-ui,sans-serif}
 .mshare{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);align-items:center;justify-content:center;margin-inline-start:auto}
@@ -274,7 +282,7 @@ html[lang="ckb"] body,html[lang="fa"] body{font-family:'Noto Sans Arabic','Tajaw
 @media (max-width:760px){
   section{padding-block:84px}
   .links,.nav .btn{display:none}.burger{display:flex}.mshare{display:flex}.mshare + .burger{margin-inline-start:8px}
-  .lsel{height:40px;padding:0 6px;font-size:13px}.nav .wrap{gap:10px}.lsel ~ .mshare{margin-inline-start:0}
+  .lsel-b{height:44px;padding:0 10px;font-size:13px}.nav .wrap{gap:10px}.lsel ~ .mshare{margin-inline-start:0}
   #hero{align-items:flex-start}
   .hero-tx{padding-top:108px}
   .hero-tx p{font-size:16px}
@@ -308,7 +316,7 @@ html[lang="ckb"] body,html[lang="fa"] body{font-family:'Noto Sans Arabic','Tajaw
     <nav class="links" aria-label="الأقسام">
       <a href="#features">المميزات</a><a href="#sections">الأقسام</a><a href="#start">كيف تبدأ</a><a href="#shots">لقطات</a><a href="#community">مجتمعنا</a>
     </nav>
-    <select class="lsel" aria-label="Language" onchange="hqLang(this.value)"><option value="ar">العربية</option><option value="ku">کوردی</option><option value="fa">فارسی</option><option value="en">English</option></select>
+    <div class="lsel" id="lsel"><button class="lsel-b" type="button" aria-haspopup="true" aria-expanded="false" onclick="hqLangMenu(event)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="lsel-t" data-noi>العربية</span><svg class="lsel-c" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="lsel-m" role="menu"><button type="button" role="menuitemradio" data-l="ar" onclick="hqLangPick('ar')"><span>العربية</span><i></i></button><button type="button" role="menuitemradio" data-l="ku" onclick="hqLangPick('ku')"><span>کوردی</span><i></i></button><button type="button" role="menuitemradio" data-l="fa" onclick="hqLangPick('fa')"><span>فارسی</span><i></i></button><button type="button" role="menuitemradio" data-l="en" onclick="hqLangPick('en')"><span>English</span><i></i></button></div></div>
     <button class="btn btn-l nshare" type="button" onclick="hqShare()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>مشاركة</button>
     <a class="btn btn-g" href="https://play.google.com/store/apps/details?id=com.zainabali.haram" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>حمّل التطبيق</a>
     <button class="mshare" type="button" onclick="hqShare()" aria-label="مشاركة"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
@@ -549,13 +557,18 @@ window.T=function(s){var i=M[s];return (cur!=='ar'&&i!==undefined)?TR[cur][i]:s;
 function tr(v){var t=v.trim();if(!t)return null;var i=M[t];if(i===undefined)return null;var lead=v.match(/^\s*/)[0],trail=v.match(/\s*$/)[0];return lead+TR[cur][i]+trail;}
 function restore(){touched.forEach(function(n){if(n.nodeType===3){var o=orig.get(n);if(o!=null)n.nodeValue=o;}else{var r=oattr.get(n);if(r)for(var a in r)n.setAttribute(a,r[a]);}});touched=[];orig=new WeakMap();oattr=new WeakMap();}
 function apply(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode())l.push(w.currentNode);
- l.forEach(function(n){var p=n.parentElement;if(!p||p.closest('script,style,select'))return;var t=tr(n.nodeValue);if(t==null)return;orig.set(n,n.nodeValue);touched.push(n);n.nodeValue=t;});
+ l.forEach(function(n){var p=n.parentElement;if(!p||p.closest('script,style,select,.lsel'))return;var t=tr(n.nodeValue);if(t==null)return;orig.set(n,n.nodeValue);touched.push(n);n.nodeValue=t;});
  document.querySelectorAll('[alt],[aria-label],[title],[placeholder]').forEach(function(e){['alt','aria-label','title','placeholder'].forEach(function(a){var v=e.getAttribute(a);if(!v)return;var t=tr(v);if(t==null)return;var r=oattr.get(e);if(!r){r={};oattr.set(e,r);touched.push(e);}r[a]=v;e.setAttribute(a,t);});});}
 var TITLE=document.title;
 window.hqLang=function(l){if(!TR[l])l='ar';restore();cur=l;try{localStorage.setItem('hqs_lang',l);}catch(e){}
  document.documentElement.lang=l==='ku'?'ckb':l;document.documentElement.dir=l==='en'?'ltr':'rtl';
  document.title=l==='ar'?TITLE:(T(TITLE));if(l!=='ar')apply();
- document.querySelectorAll('.lsel').forEach(function(s){s.value=l;});};
+ var N={ar:'العربية',ku:'کوردی',fa:'فارسی',en:'English'};document.querySelectorAll('.lsel').forEach(function(s){s.querySelector('.lsel-t').textContent=N[l];s.querySelectorAll('.lsel-m button').forEach(function(b){var on=b.dataset.l===l;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});});};
+function closeM(){var s=document.getElementById('lsel');if(s){s.classList.remove('open');s.querySelector('.lsel-b').setAttribute('aria-expanded','false');}}
+window.hqLangMenu=function(e){e.stopPropagation();var s=document.getElementById('lsel'),o=s.classList.toggle('open');s.querySelector('.lsel-b').setAttribute('aria-expanded',o);};
+window.hqLangPick=function(l){closeM();hqLang(l);};
+document.addEventListener('click',function(e){if(!e.target.closest('.lsel'))closeM();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeM();});
 var q=(location.search.match(/[?&]lang=(ar|ku|fa|en)/)||[])[1],sv=null;try{sv=localStorage.getItem('hqs_lang');}catch(e){}
 var nl=(navigator.language||'').slice(0,2),guess=nl==='fa'?'fa':(nl==='ku'||nl==='ck')?'ku':'ar';
 hqLang(q||sv||guess);
