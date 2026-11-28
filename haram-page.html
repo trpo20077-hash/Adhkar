@@ -236,7 +236,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;margin-top:40px}
 .box .hd{display:flex;justify-content:space-between;align-items:center}
 .box h3{font-size:20px}
 .xb{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--line2)}
-.priv ul{list-style:none;display:grid;gap:10px;margin-top:16px}
+.priv ul{list-style:none;display:grid;gap:10px;margin-top:16px;max-height:62vh;overflow-y:auto}
 .priv li{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:14px;color:#c9cfd5}
 .priv li b{color:#fff}
 /* footer: ثابت بلا حركة */
@@ -444,7 +444,7 @@ footer .soc a:hover{transform:none}
       <div class="fl">
         <div><h4>التطبيق</h4><a href="https://play.google.com/store/apps/details?id=com.zainabali.haram" target="_blank" rel="noopener noreferrer">Google Play</a><a href="https://trpo20077-hash.github.io/Adhkar/" target="_blank" rel="noopener noreferrer">النسخة على الويب</a></div>
         <div><h4>الصفحة</h4><a href="#features">المميزات</a><a href="#sections">الأقسام</a><a href="#community">مجتمعنا</a></div>
-        <div><h4>قانوني</h4><button type="button" onclick="hqShare()">مشاركة التطبيق</button><button type="button" onclick="openM('privM')">سياسة الخصوصية</button><a href="https://www.instagram.com/t85ki" target="_blank" rel="noopener noreferrer">تواصل معنا</a></div>
+        <div><h4>قانوني</h4><button type="button" onclick="hqShare()">مشاركة التطبيق</button><button type="button" onclick="openM('privM')">سياسة الخصوصية</button><a href="#delete-account">حذف الحساب</a><a href="https://www.instagram.com/t85ki" target="_blank" rel="noopener noreferrer">تواصل معنا</a></div>
       </div>
     </div>
     <div class="copy"><span>© 2026 تطبيق حرم. جميع الحقوق محفوظة.</span><span>تم التطوير بواسطة Zainab Ali</span></div>
@@ -471,8 +471,10 @@ footer .soc a:hover{transform:none}
       <li>تطبيق حرم مجاني، لا يحتاج إنشاء حساب ولا يعرض إعلانات.</li>
       <li><b>الموقع الجغرافي:</b> لحساب مواقيت الصلاة واتجاه القبلة وإظهار المساجد القريبة.</li>
       <li><b>المساعد:</b> الأسئلة التي تكتبها تُرسل إلى خادم التطبيق للحصول على الإجابة.</li>
-      <li><b>الختمات:</b> الأسماء التي تضيفها تُحفظ على الخادم لتظهر للآخرين.</li>
+      <li><b>حساب Google:</b> لإنشاء ختمة يلزم تسجيل الدخول بحساب Google. نحفظ الاسم والبريد ورقماً تعريفياً فقط، ولا تصلنا كلمة السر، ولا يظهر بريدك لأحد.</li>
+      <li><b>الختمات:</b> اسم المتوفى الذي تضيفه يُحفظ على الخادم ليظهر للآخرين.</li>
       <li><b>الإشعارات:</b> للأذان والتذكير فقط.</li>
+      <li id="delete-account"><b>حذف الحساب:</b> من التطبيق: الإعدادات ثم «حذف حسابي»، فيُحذف الحساب وكل ختماتك فوراً. أو أرسل طلب الحذف من بريدك المسجّل إلى <a href="mailto:zanb68950@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AD%D8%B0%D9%81%20%D8%AD%D8%B3%D8%A7%D8%A8%20%D8%AD%D8%B1%D9%85" style="color:var(--gold)">zanb68950@gmail.com</a>، ويُحذف خلال ٣٠ يوماً كحد أقصى.</li>
       <li>للاستفسار: إنستغرام &lrm;@t85ki</li>
     </ul>
   </div>
@@ -482,6 +484,9 @@ footer .soc a:hover{transform:none}
 (function(){
 window.openM=function(i){document.getElementById(i).classList.add('open');};window.closeM=function(i){document.getElementById(i).classList.remove('open');};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeM('privM');closeM('shareM');}});
+
+function hashPriv(){var h=location.hash;if(h==='#delete-account'||h==='#privacy'){openM('privM');if(h==='#delete-account'){var e=document.getElementById('delete-account');if(e){e.style.borderColor='var(--gold)';setTimeout(function(){e.scrollIntoView({block:'center'});},50);}}}}
+addEventListener('hashchange',hashPriv);hashPriv();
 var SH_URL='https://trpo20077-hash.github.io/Adhkar/haram-page.html',SH_TX='تطبيق حرم: القرآن الكريم والأدعية والزيارات ومواقيت الصلاة لمدن العراق، مجاني ويعمل بدون إنترنت';
 window.hqShare=function(){
   if(navigator.share){navigator.share({title:'تطبيق حرم',text:SH_TX,url:SH_URL}).catch(function(e){if(e&&e.name!=='AbortError')openFallback();});return;}
