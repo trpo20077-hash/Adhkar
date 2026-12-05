@@ -5748,10 +5748,12 @@ async function mushafFetchTr(s, data) {
     }
 }
 
-async function mushafOpenSurah(s, ayah) {
+let mpPendingWord = 0;
+async function mushafOpenSurah(s, ayah, word) {
     if (!hqbKhKeep) hqbKhSession = false;
     hqbKhKeep = false;
     mpPendingAyah = ayah || null;
+    mpPendingWord = Math.max(0, (+word) | 0);
     mpPages = [];
     mpCur = 0;
     mpCloseBar();
@@ -5781,7 +5783,6 @@ async function mushafOpenSurah(s, ayah) {
             if (el) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); }
         }, 60);
         else body.scrollTop = 0;
-        mushafSaveLast(s, target);
     } catch (e) {
         body.innerHTML = `<div class="text-center text-palette-muted text-xs py-12 space-y-3"><i class="fa-solid fa-wifi text-2xl block"></i><p>تحتاج اتصالاً بالإنترنت أول مرة لفتح هذه السورة، أو حمّل المصحف كاملاً للقراءة بدون إنترنت.</p><button class="hqb-btn" onclick="playClickSound(); mushafOpenSurah(${s}, ${ayah || 1})">إعادة المحاولة</button></div>`;
     }
@@ -5789,14 +5790,14 @@ async function mushafOpenSurah(s, ayah) {
 
 function mushafRenderAyahs() {
     if (!mushafState.data) return;
-    let target = mpPendingAyah;
-    mpPendingAyah = null;
+    let target = mpPendingAyah, word = mpPendingWord;
+    mpPendingAyah = null; mpPendingWord = 0;
     if (!target && mpPages.length && mpPages[mpCur] && mpPages[mpCur].segs.length && mpBody().classList.contains('mp-mode')) {
-        const it = mushafState.data.ayahs[mpPages[mpCur].segs[0].i];
-        if (it) target = it.a;
+        const sg = mpPages[mpCur].segs[0], it = mushafState.data.ayahs[sg.i];
+        if (it) { target = it.a; word = sg.from || 0; }
     }
     mpCloseBar();
-    mpBuild(target);
+    mpBuild(target, word);
 }
 
 function mushafTapAyah(a) {
@@ -5825,11 +5826,11 @@ function mushafTapAyah(a) {
             <button class="ayah-act" onclick="playClickSound(); mushafCopy(${a})"><i class="fa-solid fa-copy"></i>نسخ</button>
         </div>`;
     bar.classList.add('open');
-    mushafSaveLast(mushafState.surah, a);
 }
 
-function mushafSaveLast(s, a) { hqbSaveLS('hqb_mushaf_last', { s, a });
-    if (hqbKhSession) { const k = hqbKh() || { done: 0 }; k.s = s; k.a = a; hqbKhSave(k); }
+// نحفظ السورة والآية ورقم الكلمة التي تبدأ بها الصفحة، حتى تعود القراءة إلى الصفحة نفسها بالضبط
+function mushafSaveLast(s, a, w) { w = Math.max(0, (+w) | 0); hqbSaveLS('hqb_mushaf_last', { s, a, w });
+    if (hqbKhSession) { const k = hqbKh() || { done: 0 }; k.s = s; k.a = a; k.w = w; hqbKhSave(k); }
 }
 
 function mushafAyahText(a) {
@@ -5938,7 +5939,6 @@ function mushafPlayFrom(idx) {
     document.querySelectorAll('#mushaf-read-body .playing').forEach(x => x.classList.remove('playing'));
     const card = document.getElementById('ayah-' + ay.a);
     if (card) card.classList.add('playing');
-    mushafSaveLast(mushafState.surah, ay.a);
     mushafUpdatePlayBtn();
     if (mpPages.length) {
         const k = mpPageOf(ay.a);
@@ -8697,7 +8697,7 @@ function hqbRunAct(a) {
     else if (a === 'mafatih') { openModal('supplications-modal'); loadSupplicationsList(); }
     else if (a === 'kahf') { openMushaf(); mushafOpenSurah(18, 1); }
     else if (a === 'dailydua') openDailySupplicationsModal();
-    else if (a === 'khatma') { const l = hqbLS('hqb_mushaf_last', null); openMushaf(); if (l) mushafOpenSurah(l.s, l.a); }
+    else if (a === 'khatma') { const l = hqbLS('hqb_mushaf_last', null); openMushaf(); if (l) mushafOpenSurah(l.s, l.a, l.w); }
     else if (a === 'prayer') { openModal('prayer-times-modal'); initPrayerTimesInterface(); }
     else if (a === 'ziyarat') openZiyarat();
     else if (a === 'hub') openDuasHub();
@@ -8832,7 +8832,7 @@ function hqbDeskGo(a) {
         khatma: () => hqbKhContinue(),
         mafatih: () => { openModal('supplications-modal'); loadSupplicationsList(); },
         kahf: () => { openMushaf(); mushafOpenSurah(18, 1); },
-        read: () => { const l = hqbLS('hqb_mushaf_last', null); openMushaf(); if (l) mushafOpenSurah(l.s, l.a); }
+        read: () => { const l = hqbLS('hqb_mushaf_last', null); openMushaf(); if (l) mushafOpenSurah(l.s, l.a, l.w); }
     };
     try { (M[a] || (() => {}))(); } catch (e) { console.warn(e); }
 }
@@ -9121,7 +9121,8 @@ function mpPaginate() {
     const body = mpBody(), data = mushafState.data;
     mpPages = [];
     if (!data || !body) return;
-    const key = [mushafState.surah, mushafFontSize, body.clientWidth, body.clientHeight].join('|');
+    let fontOk = 1; try { fontOk = document.fonts && document.fonts.check ? (document.fonts.check('20px "Amiri Quran"') ? 1 : 0) : 1; } catch (e) {}
+    const key = [mushafState.surah, mushafFontSize, body.clientWidth, body.clientHeight, fontOk].join('|');
     if (mpPageCache[key]) { mpPages = mpPageCache[key]; return; }
     const meas = document.createElement('div');
     meas.className = 'mp-page';
@@ -9169,6 +9170,15 @@ function mpPaginate() {
     if (page.segs.length) mpPages.push(page);
     meas.remove();
     mpPageCache[key] = mpPages;
+}
+function mpPageOfPos(a, w) {
+    const data = mushafState.data;
+    const idx = data ? data.ayahs.findIndex(x => x.a === a) : -1;
+    if (idx < 0) return 0;
+    w = Math.max(0, (+w) | 0);
+    let k = -1;
+    mpPages.forEach((p, n) => { if (p.segs.some(sg => sg.i === idx && sg.from <= w)) k = n; });
+    return k < 0 ? mpPageOf(a) : k;
 }
 function mpPageOf(a) {
     const data = mushafState.data;
@@ -9255,7 +9265,7 @@ function mpShow(k, dir) {
     mpCur = k;
     mpUpdateNav();
     const p = mpPages[k];
-    if (p && p.segs.length && mushafState.data) mushafSaveLast(mushafState.surah, mushafState.data.ayahs[p.segs[0].i].a);
+    if (p && p.segs.length && mushafState.data) mushafSaveLast(mushafState.surah, mushafState.data.ayahs[p.segs[0].i].a, p.segs[0].from);
 }
 function mpNext() {
     if (hqbKhSession && mushafState.surah === 114 && mpCur >= mpPages.length - 1) {
@@ -9284,13 +9294,13 @@ function mpPrev() {
         hqbKhKeep = false;
     }
 }
-function mpBuild(targetAyah) {
+function mpBuild(targetAyah, word) {
     const body = mpBody();
     if (!body || !mushafState.data) return;
     body.classList.add('mp-mode');
     body.innerHTML = '';
     mpPaginate();
-    mpShow(targetAyah ? mpPageOf(targetAyah) : 0, 0);
+    mpShow(targetAyah ? mpPageOfPos(targetAyah, word) : 0, 0);
 }
 
 function mpCloseBar() {
@@ -9344,6 +9354,11 @@ let mpFontTimer = null;
         clearTimeout(rt);
         rt = setTimeout(() => { const b = mpBody(); if (b && b.classList.contains('mp-mode') && b.offsetParent) mushafRenderAyahs(); }, 250);
     });
+    // إذا وصل خط المصحف بعد ترقيم الصفحات، نعيد الترقيم ونبقى على الموضع نفسه
+    try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => {
+        clearTimeout(rt);
+        rt = setTimeout(() => { const b = mpBody(); if (b && b.classList.contains('mp-mode') && b.offsetParent) mushafRenderAyahs(); }, 150);
+    }); } catch (e) {}
     setTimeout(hqbLoadRemoteMushafReciters, 5000);
 })();
 </script>
@@ -10122,7 +10137,7 @@ function hqbKhContinue() {
     if (!k) { k = { s: 1, a: 1, done: 0 }; hqbKhSave(k); }
     hqbKhSession = true; hqbKhKeep = true;
     if (document.getElementById('mushaf-modal').classList.contains('hidden')) openMushaf();
-    mushafOpenSurah(k.s, k.a);
+    mushafOpenSurah(k.s, k.a, k.w);
 }
 async function hqbKhNew() {
     playClickSound();
