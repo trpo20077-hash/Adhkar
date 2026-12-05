@@ -60,6 +60,16 @@ import java.net.URL;
     }
 )
 public class HaramNativePlugin extends Plugin {
+    private LocationManager activeLm = null;
+    private LocationListener activeLl = null;
+
+    @Override
+    protected void handleOnDestroy() {
+        try { if (activeLm != null && activeLl != null) activeLm.removeUpdates(activeLl); } catch (Exception e) {}
+        activeLm = null; activeLl = null;
+        super.handleOnDestroy();
+    }
+
 
     // ===================== الأذان =====================
 
@@ -109,10 +119,13 @@ public class HaramNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    private static final String GOOGLE_WEB_CLIENT_ID = "127696305611-hoi551h99i5lp8d46adk0v5oh13qtjnf.apps.googleusercontent.com";
+
     @PluginMethod
     public void downloadAdhan(final PluginCall call) {
         final String url = call.getString("url");
-        if (url == null || !url.startsWith("https://")) { call.reject("bad url"); return; }
+        if (!adhanUrlAllowed(url)) { call.reject("bad url"); return; }
+        if (!ADHAN_BUSY.compareAndSet(false, true)) { call.reject("busy"); return; }
         new Thread(() -> {
             File dest = AdhanService.adhanFile(getContext());
             File tmp = new File(dest.getParentFile(), "adhan.tmp");
@@ -121,8 +134,10 @@ public class HaramNativePlugin extends Plugin {
                 con = (HttpURLConnection) new URL(url).openConnection();
                 con.setConnectTimeout(15000);
                 con.setReadTimeout(30000);
-                con.setInstanceFollowRedirects(true);
+                con.setInstanceFollowRedirects(false);
                 if (con.getResponseCode() != 200) throw new Exception("http " + con.getResponseCode());
+                String ct = String.valueOf(con.getContentType()).toLowerCase(java.util.Locale.ROOT);
+                if (!(ct.startsWith("audio/") || ct.startsWith("application/octet-stream") || ct.equals("null"))) throw new Exception("type");
                 try (InputStream in = con.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
                     byte[] buf = new byte[16384];
                     int n; long total = 0;
@@ -133,8 +148,15 @@ public class HaramNativePlugin extends Plugin {
                     }
                 }
                 if (tmp.length() < 20000) throw new Exception("too small");
-                if (dest.exists()) dest.delete();
-                if (!tmp.renameTo(dest)) throw new Exception("rename");
+                if (!looksLikeAudio(tmp)) throw new Exception("not audio");
+                if (Build.VERSION.SDK_INT >= 26) {
+                    java.nio.file.Files.move(tmp.toPath(), dest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } else {
+                    File bak = new File(dest.getParentFile(), "adhan.bak");
+                    if (dest.exists()) { bak.delete(); dest.renameTo(bak); }
+                    if (!tmp.renameTo(dest)) { if (bak.exists()) bak.renameTo(dest); throw new Exception("rename"); }
+                    bak.delete();
+                }
                 JSObject r = new JSObject();
                 r.put("ok", true);
                 r.put("size", dest.length());
@@ -147,8 +169,32 @@ public class HaramNativePlugin extends Plugin {
                 call.resolve(r);
             } finally {
                 if (con != null) con.disconnect();
+                ADHAN_BUSY.set(false);
             }
         }).start();
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean ADHAN_BUSY = new java.util.concurrent.atomic.AtomicBoolean(false);
+    private static final String[] ADHAN_HOSTS = { "mp3tourl.com", "ezjsfdphadbktnhtymbs.supabase.co", "raw.githubusercontent.com", "trpo20077-hash.github.io" };
+    private static boolean adhanUrlAllowed(String url) {
+        if (url == null || !url.startsWith("https://")) return false;
+        try {
+            String h = Uri.parse(url).getHost();
+            if (h == null) return false;
+            h = h.toLowerCase(java.util.Locale.ROOT);
+            for (String a : ADHAN_HOSTS) if (h.equals(a) || h.endsWith("." + a)) return true;
+        } catch (Exception e) {}
+        return false;
+    }
+    // MP3 (ID3 أو إطار MPEG) أو M4A/AAC أو OGG
+    private static boolean looksLikeAudio(File f) {
+        byte[] b = new byte[12];
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { if (in.read(b) < 12) return false; } catch (Exception e) { return false; }
+        if (b[0] == 'I' && b[1] == 'D' && b[2] == '3') return true;
+        if ((b[0] & 0xFF) == 0xFF && (b[1] & 0xE0) == 0xE0) return true;
+        if (b[4] == 'f' && b[5] == 't' && b[6] == 'y' && b[7] == 'p') return true;
+        if (b[0] == 'O' && b[1] == 'g' && b[2] == 'g' && b[3] == 'S') return true;
+        return false;
     }
 
     // ===================== الموثوقية =====================
@@ -201,13 +247,12 @@ public class HaramNativePlugin extends Plugin {
         call.resolve();
     }
 
-    @SuppressLint("BatteryLife")
     @PluginMethod
     public void requestBattery(PluginCall call) {
         boolean ok = false;
         if (Build.VERSION.SDK_INT >= 23) {
-            ok = open(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + pkg())));
-            if (!ok) ok = open(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            // بدون صلاحية REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (مقيّدة في Google Play): نفتح قائمة إعدادات البطارية ليختار المستخدم «حرم» بنفسه
+            ok = open(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
         }
         if (!ok) open(appDetails());
         call.resolve();
@@ -336,11 +381,12 @@ public class HaramNativePlugin extends Plugin {
             @Override public void onProviderDisabled(String p) {}
         };
         final boolean useNet = net, useGps = gps;
+        activeLm = lm; activeLl = ll;
         h.post(() -> {
             try { if (useNet) lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, ll, Looper.getMainLooper()); } catch (Exception e) {}
             try { if (useGps) lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, ll, Looper.getMainLooper()); } catch (Exception e) {}
         });
-        int timeout = call.getInt("timeout", 20000);
+        int timeout = Math.max(3000, Math.min(30000, call.getInt("timeout", 20000)));
         h.postDelayed(() -> {
             if (done[0]) return;
             done[0] = true;
@@ -356,7 +402,7 @@ public class HaramNativePlugin extends Plugin {
     public void googleSignIn(PluginCall call) {
         String clientId = call.getString("clientId", "");
         String nonce = call.getString("nonce", "");
-        if (clientId == null || !clientId.endsWith(".apps.googleusercontent.com")) { call.reject("bad client id", "BAD"); return; }
+        if (!GOOGLE_WEB_CLIENT_ID.equals(clientId)) { call.reject("bad client id", "BAD"); return; }
         if (getActivity() == null) { call.reject("no activity", "FAIL"); return; }
         GetSignInWithGoogleOption.Builder ob = new GetSignInWithGoogleOption.Builder(clientId);
         if (nonce != null && !nonce.isEmpty()) ob.setNonce(nonce);
