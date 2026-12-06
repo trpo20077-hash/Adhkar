@@ -1590,10 +1590,13 @@ function hqbAccentRecolor(css, map) {
 }
 function hqbApplyAccent(a) {
     a = a || hqbAccent();
+    // الوضع الليلي يبقى بألوان حرم الأصلية (الكحلي والذهبي) مهما كان اللون المختار
+    let night = false; try { night = localStorage.getItem('hqb_theme') === 'night'; } catch (e) {}
+    const eff = night ? 'gold' : a;
     document.querySelectorAll('style').forEach(el => {
         if (el.dataset.noaccent) return;
         if (el._hqbOrig == null) el._hqbOrig = el.textContent;
-        const want = a === 'gold' ? el._hqbOrig : hqbAccentRecolor(el._hqbOrig, HQB_ACCENT_MAPS[a]);
+        const want = eff === 'gold' ? el._hqbOrig : hqbAccentRecolor(el._hqbOrig, HQB_ACCENT_MAPS[eff]);
         if (el.textContent !== want) el.textContent = want;
     });
     document.documentElement.setAttribute('data-accent', a);
@@ -10950,6 +10953,7 @@ function mqSelect(i, fly) {
 function hqbTheme() { try { return localStorage.getItem('hqb_theme') === 'night' ? 'night' : 'day'; } catch (e) { return 'day'; } }
 function hqbApplyTheme(t) {
     const day = t === 'day';
+    try { hqbApplyAccent(); } catch (e) {}
     document.documentElement.classList.toggle('theme-day', day);
     const meta = document.getElementById('meta-theme-color');
     if (meta) meta.setAttribute('content', day ? '#8FBFE3' : '#0F202B');
