@@ -9598,8 +9598,8 @@ function mpPageAyahs(k) {
     return [...new Set(p.segs.map(g => mushafState.data.ayahs[g.i].a))];
 }
 function mpRefreshMark() {
-    const ay = mpPageAyahs(), s = mushafState.surah;
-    const on = hqbLS('hqb_mushaf_marks', []).some(m => m.s === s && ay.includes(m.a));
+    const s = mushafState.surah;
+    const on = hqbLS('hqb_mushaf_marks', []).some(m => m.s === s && mpPageOfPos(m.a, m.w || 0) === mpCur);
     const btn = document.getElementById('mp-mark'); if (btn) btn.classList.toggle('on', on);
     const body = mpBody(); if (!body) return;
     body.querySelectorAll('.mp-ribbon').forEach(x => x.remove());
@@ -9609,10 +9609,10 @@ function mpRefreshMark() {
 }
 function mpTogglePageMark() {
     const p = mpPages[mpCur]; if (!p || !p.segs.length || !mushafState.data) return;
-    const s = mushafState.surah, ay = mpPageAyahs();
+    const s = mushafState.surah, here = m => m.s === s && mpPageOfPos(m.a, m.w || 0) === mpCur;
     let marks = hqbLS('hqb_mushaf_marks', []);
-    if (marks.some(m => m.s === s && ay.includes(m.a))) {
-        marks = marks.filter(m => !(m.s === s && ay.includes(m.a)));
+    if (marks.some(here)) {
+        marks = marks.filter(m => !here(m));
         showToast('أُزيلت العلامة من هذه الصفحة');
     } else {
         const a = mushafState.data.ayahs[p.segs[0].i].a, moved = marks.length > 0;
