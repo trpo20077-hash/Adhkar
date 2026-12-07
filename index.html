@@ -600,6 +600,15 @@ html.theme-day .mq-cta.ghost { color: #946512; border-color: #C9973F; }
 .bk-bar button.on i { color: #E06A55; }
 .bk-prog { height: 3px; margin: 8px 12px 0; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; display: flex; justify-content: flex-start; }
 .bk-prog i { display: block; height: 100%; background: #D9B56A; }
+.bk-fx { position: fixed; inset: 0; z-index: 60; background: rgba(8,6,4,0); perspective: 1700px; pointer-events: none; overflow: hidden; }
+.bk-fx .fx-book { position: absolute; transform-style: preserve-3d; transform-origin: center center; }
+.bk-fx .fx-pages { position: absolute; inset: 0; background: #F6EEDC; border-radius: 2px 6px 6px 2px; box-shadow: -2px 2px 0 #E8DCC2, -4px 4px 0 #D9C9A6, -5px 5px 0 #6E2A2A, 0 18px 40px rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; font-family: 'Amiri', serif; font-weight: 700; color: #7A2E1F; font-size: 7cqw; container-type: inline-size; }
+.bk-fx .fx-pages::before { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 12%; background: linear-gradient(to left, rgba(0,0,0,.18), rgba(0,0,0,0)); border-radius: 0 6px 6px 0; }
+.bk-fx .fx-pages span { font-size: 12cqw; }
+.bk-fx .fx-cover { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: right center; }
+.bk-fx .fx-front, .bk-fx .fx-in { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 2px 6px 6px 2px; }
+.bk-fx .fx-front { background-size: 100% 100%; background-position: center; }
+.bk-fx .fx-in { transform: rotateY(180deg); border-radius: 6px 2px 2px 6px; background: #5E2224; box-shadow: inset 0 0 0 7px #5A1F24, inset 0 0 0 8px rgba(217,181,106,.55), inset -14px 0 18px rgba(0,0,0,.35); }
 .bk-sheet-bg { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.5); display: none; }
 .bk-sheet-bg.open { display: block; }
 .bk-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 78%; display: flex; flex-direction: column; background: #221A12; border-radius: 22px 22px 0 0; padding: 14px 0 calc(10px + env(safe-area-inset-bottom)); color: #E9DCC4; }
@@ -611,19 +620,6 @@ html.theme-day .mq-cta.ghost { color: #946512; border-color: #C9973F; }
 .bk-li em { font-style: normal; font-size: 12px; color: #A8977C; flex-shrink: 0; }
 .bk-li .bk-del { color: #C46A5A; padding: 4px 8px; }
 .bk-empty { text-align: center; color: #A8977C; padding: 30px 16px; font-size: 13px; }
-.bk-open-fx { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(10,8,6,0); perspective: 1400px; pointer-events: none; transition: background .5s; }
-.bk-open-fx.go { background: rgba(10,8,6,.85); }
-.bk-open-fx .fx-book { position: relative; width: 46vw; max-width: 240px; aspect-ratio: 3 / 4; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3,.7,.2,1); }
-.bk-open-fx.go .fx-book { transform: scale(1.25); }
-.bk-open-fx .fx-inner { position: absolute; inset: 0; background: #F6EEDC; border-radius: 3px 8px 8px 3px; }
-.bk-open-fx .fx-cover { position: absolute; inset: 0; border-radius: 3px 8px 8px 3px; background-size: cover; background-position: center; transform-origin: right center; transition: transform .7s cubic-bezier(.5,0,.3,1) .45s; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
-.bk-open-fx .fx-cover, .bk-open-fx .fx-back { backface-visibility: hidden; }
-.bk-open-fx .fx-back { position: absolute; inset: 0; border-radius: 8px 3px 3px 8px; background: #6E2A2A linear-gradient(to right, rgba(0,0,0,.25), rgba(0,0,0,0) 30%); transform-origin: right center; transform: rotateY(180deg); transition: transform .7s cubic-bezier(.5,0,.3,1) .45s; box-shadow: inset 0 0 0 6px #5A1F24, inset 0 0 0 7px rgba(217,181,106,.6); }
-.bk-open-fx.open .fx-cover { transform: rotateY(160deg); }
-.bk-open-fx.open .fx-back { transform: rotateY(340deg); }
-.bk-open-fx .fx-inner { background-image: repeating-linear-gradient(#F6EEDC 0 13px, rgba(120,90,50,.13) 13px 14px); background-clip: content-box; padding: 18% 14%; box-shadow: inset -10px 0 14px rgba(0,0,0,.15); }
-.bk-open-fx .fx-load { position: absolute; left: 0; right: 0; bottom: -40px; text-align: center; color: #E9DCC4; font-size: 13px; opacity: 0; transition: opacity .3s; }
-.bk-open-fx.wait .fx-load { opacity: 1; }
 .acc-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-inline-end: 6px; vertical-align: -1px; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
 .set-row.lang-row .theme-switch { width: 100%; margin-top: 8px; }
 .set-row.lang-row .theme-switch button { flex: 1; justify-content: center; padding: 8px 4px; font-size: 12px; }
@@ -4059,7 +4055,7 @@ function hqbLibCover(b, v) {
 function hqbLibCard(b, v, key) {
     const marks = hqbLS('hqb_lib_marks', {});
     const multi = !v && b.vols > 1;
-    const click = multi ? `hqbLibOpenSeries('${escapeHTML(b.id)}')` : `hqbLibOpen('${escapeHTML(key)}')`;
+    const click = multi ? `hqbLibOpenSeries('${escapeHTML(b.id)}')` : `hqbLibOpen('${escapeHTML(key)}', this)`;
     return `<button class="lib-card" onclick="${click}"><span class="lib-art">${hqbLibCover(b, v || (b.vols > 1 ? 0 : 0))}${multi ? `<span class="lib-badge">${hqbNum(b.vols)} أجزاء</span>` : ''}${(marks[key] || []).length ? '<i class="lib-bm"></i>' : ''}</span>
         <span class="lib-info"><b>${escapeHTML(v ? hqbVolName(v) : b.title)}</b><small>${escapeHTML(v ? b.title : (b.author || ''))}</small>
         <span class="lib-foot"><span class="lib-chip">${escapeHTML(b.cat || '')}</span><span class="lib-read"><i class="fa-solid fa-book-open"></i>${multi ? 'الأجزاء' : 'قراءة'}</span></span></span></button>`;
@@ -4083,7 +4079,7 @@ function hqbLibRender() {
     sec.textContent = 'الكتب';
     if (lf) {
         const p = pos[last] || 0, n = lf.b.pages || 1, pc = Math.min(100, Math.round((p + 1) / n * 100));
-        cont.innerHTML = `<p class="lib-sec">أكمل القراءة</p><button class="lib-cont" onclick="hqbLibOpen('${escapeHTML(last)}')"><span class="lib-mini" style="background:${lf.b.cover ? `url(${lf.b.cover}) center/cover` : escapeHTML(lf.b.color || '#5A1F24')}"></span><span style="flex:1;min-width:0"><b>${escapeHTML(lf.b.title)}</b><small>${lf.v ? hqbVolName(lf.v) + ' — ' : ''}صفحة ${hqbNum((hqbLS('hqb_lib_pno', {})[last]) || (p + 1))}</small><span class="lib-prog"><span><i style="width:${pc}%"></i></span><em>${hqbNum(pc)}٪</em></span></span></button>`;
+        cont.innerHTML = `<p class="lib-sec">أكمل القراءة</p><button class="lib-cont" onclick="hqbLibOpen('${escapeHTML(last)}', this)"><span class="lib-mini" style="background:${lf.b.cover ? `url(${lf.b.cover}) center/cover` : escapeHTML(lf.b.color || '#5A1F24')}"></span><span style="flex:1;min-width:0"><b>${escapeHTML(lf.b.title)}</b><small>${lf.v ? hqbVolName(lf.v) + ' — ' : ''}صفحة ${hqbNum((hqbLS('hqb_lib_pno', {})[last]) || (p + 1))}</small><span class="lib-prog"><span><i style="width:${pc}%"></i></span><em>${hqbNum(pc)}٪</em></span></span></button>`;
     } else cont.innerHTML = '';
     grid.innerHTML = HQB_BOOKS.length ? HQB_BOOKS.map(b => hqbLibCard(b, 0, b.vols > 1 ? b.id + ':1' : b.id)).join('')
         : `<div class="lib-empty2"><b>المكتبة فارغة الآن</b><small>ستُضاف الكتب الشيعية الموثّقة إلى هذا القسم قريباً إن شاء الله.</small></div>`;
@@ -4103,29 +4099,42 @@ async function hqbBkLoad(b) {
     try { if (cache) await cache.put(abs, res.clone()); } catch (e) {}
     return (hqbBkCache[b.id] = await res.json());
 }
-function hqbLibOpen(key) {
+function hqbLibOpen(key, el) {
     playClickSound();
     const f = hqbLibFind(key); if (!f || !f.b.src) { showToast('هذا الكتاب لم يُضف نصّه بعد'); return; }
-    const fx = document.createElement('div'); fx.className = 'bk-open-fx';
-    fx.innerHTML = `<div class="fx-book"><div class="fx-inner"></div><div class="fx-back"></div><div class="fx-cover" style="background-image:url(${f.b.cover})"></div><div class="fx-load">جارٍ تحميل الكتاب…</div></div>`;
+    if (document.querySelector('.bk-fx')) return;
+    const load = hqbBkLoad(f.b);
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const W = Math.min(vw * 0.4, 210), H = W * 4 / 3, L = (vw - W) / 2, T = (vh - H) / 2;
+    const src = (el && el.querySelector && el.querySelector('.lib-cv, .lib-mini')) || el;
+    const r = src && src.getBoundingClientRect ? src.getBoundingClientRect() : { left: L, top: T, width: W, height: H };
+    const fx = document.createElement('div'); fx.className = 'bk-fx';
+    fx.innerHTML = `<div class="fx-book" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px"><div class="fx-pages"><span>${escapeHTML(f.b.title)}</span></div><div class="fx-cover"><div class="fx-front" style="background-image:url(${f.b.cover})"></div><div class="fx-in"></div></div></div>`;
     document.body.appendChild(fx);
-    requestAnimationFrame(() => requestAnimationFrame(() => fx.classList.add('go')));
-    const t0 = Date.now();
-    const waitT = setTimeout(() => fx.classList.add('wait'), 900);
-    hqbBkLoad(f.b).then(data => {
-        clearTimeout(waitT); fx.classList.remove('wait');
-        setTimeout(() => {
-            fx.classList.add('open');
-            setTimeout(() => {
-                const pos = hqbLS('hqb_lib_pos', {});
-                hqbBk = { key, b: f.b, data, i: Math.min(pos[key] || 0, data.pages.length - 1) };
-                hqbSaveLS('hqb_lib_last', key);
-                openModal('bk-modal'); hqbBkApplyFont(); hqbBkShow(0);
-                document.getElementById('bk-title').textContent = f.b.title + (f.v ? ' — ' + hqbVolName(f.v) : '');
-                fx.style.transition = 'opacity .3s'; fx.style.opacity = '0'; setTimeout(() => fx.remove(), 320);
-            }, 900);
-        }, Math.max(0, 500 - (Date.now() - t0)));
-    }).catch(() => { clearTimeout(waitT); fx.remove(); showToast('تعذّر تحميل الكتاب، تأكّد من الاتصال بالإنترنت أول مرة'); });
+    const book = fx.querySelector('.fx-book'), cover = fx.querySelector('.fx-cover');
+    const sc = r.width / W, dx = r.left + r.width / 2 - (L + W / 2), dy = r.top + r.height / 2 - (T + H / 2);
+    const ease = 'cubic-bezier(.33,.0,.2,1)';
+    fx.animate([{ background: 'rgba(8,6,4,0)' }, { background: 'rgba(8,6,4,.9)' }], { duration: 450, fill: 'forwards' });
+    const fly = book.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sc})` }, { transform: 'translate(0,0) scale(1)' }], { duration: 480, easing: ease, fill: 'forwards' }).finished;
+    const fail = () => { fx.remove(); showToast('تعذّر تحميل الكتاب، تأكّد من الاتصال بالإنترنت أول مرة'); };
+    let tip = setTimeout(() => showToast('جارٍ تحميل الكتاب…'), 1200);
+    Promise.all([load, fly]).then(([data]) => {
+        clearTimeout(tip);
+        const openMs = 800;
+        cover.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(180deg)' }], { duration: openMs, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
+        const shift = book.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${-W / 2}px,0) scale(1)` }], { duration: openMs, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
+        if (typeof mpFlipSound === 'function') setTimeout(mpFlipSound, 120);
+        shift.finished.then(() => {
+            const pos = hqbLS('hqb_lib_pos', {});
+            hqbBk = { key, b: f.b, data, i: Math.min(pos[key] || 0, data.pages.length - 1) };
+            hqbSaveLS('hqb_lib_last', key);
+            openModal('bk-modal'); hqbBkApplyFont(); hqbBkShow(0);
+            document.getElementById('bk-title').textContent = f.b.title + (f.v ? ' — ' + hqbVolName(f.v) : '');
+            const z = Math.max(vw / W, vh / H) * 1.05;
+            book.animate([{ transform: `translate(${-W / 2}px,0) scale(1)`, opacity: 1 }, { transform: `translate(${-W / 2 + (W / 2) * (z - 1) * 0}px,0) scale(${z})`, opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
+            fx.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 120, fill: 'forwards' }).finished.then(() => fx.remove());
+        });
+    }).catch(() => { clearTimeout(tip); fail(); });
 }
 function hqbBkPageHTML(i) {
     const d = hqbBk.data, pg = d.pages[i], prev = d.pages[i - 1];
@@ -4177,18 +4186,7 @@ function hqbBkGo(d) {
     hqbBkBusy = Date.now(); hqbBk.i = j; hqbBkShow(d);
 }
 function hqbBkJump(i) { if (!hqbBk) return; hqbBkSheet(false); const d = i >= hqbBk.i ? 1 : -1; if (i === hqbBk.i) return; hqbBk.i = i; hqbBkShow(d); }
-function hqbBkFlipSound() {
-    try {
-        initWebAudio(); const ac = webAudioCtx, t = ac.currentTime, len = Math.floor(ac.sampleRate * .38);
-        const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-        for (let k = 0; k < len; k++) { const x = k / len; d[k] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.min(1, x * 1.15)), 1.6) * (1 + .6 * Math.sin(x * 40)); }
-        const src = ac.createBufferSource(); src.buffer = buf;
-        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1800, t); bp.frequency.linearRampToValueAtTime(3800, t + .3); bp.Q.value = .7;
-        const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
-        const g = ac.createGain(); g.gain.value = .32;
-        src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(ac.destination); src.start(t);
-    } catch (e) {}
-}
+function hqbBkFlipSound() { if (typeof mpFlipSound === 'function') mpFlipSound(); }
 function hqbBkClose() { hqbBkSheet(false); closeModal('bk-modal'); hqbBk = null; if (typeof hqbLibRender === 'function') hqbLibRender(); }
 function hqbBkToggleMark() {
     if (!hqbBk) return;
