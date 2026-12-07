@@ -533,6 +533,16 @@ html.theme-day .mq-cta.ghost { color: #946512; border-color: #C9973F; }
 .theme-switch { display: flex; gap: 3px; padding: 3px; border-radius: 999px; background: #0F202B; border: 1px solid #1A2B37; }
 .theme-switch button { padding: 8px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #A3B3BF; display: flex; align-items: center; gap: 5px; transition: background .2s, color .2s; }
 .theme-switch button.on { background: #D4A84F; color: #0A151C; }
+.hqb-dd { position: relative; flex-shrink: 0; }
+.set-group.dd-open, html .set-group.dd-open { overflow: visible !important; }
+.set-row.dd-open { position: relative; z-index: 40; }
+.hqb-dd-t button { gap: 8px; }
+.hqb-dd-c { font-size: 10px; opacity: .7; transition: transform .2s; }
+.hqb-dd.open .hqb-dd-c { transform: rotate(180deg); }
+.hqb-dd-m { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 150px; flex-direction: column; gap: 2px; padding: 5px; border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility .18s; }
+.hqb-dd.open .hqb-dd-m { opacity: 1; visibility: visible; transform: none; }
+.hqb-dd-m button { width: 100%; justify-content: flex-start; padding: 9px 12px; border-radius: 12px; }
+.hqb-dd-v { display: inline-flex; align-items: center; gap: 5px; }
 .set-row.lang-row { flex-wrap: wrap; }
 .lib-modal { background: #0E1622; }
 .lib-wrap { width: 100%; height: 100%; overflow-y: auto; max-width: 560px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); background: #0E1622; }
@@ -1711,6 +1721,22 @@ function hqbApplyAccent(a) {
     document.documentElement.setAttribute('data-accent', a);
     ['gold', 'teal', 'olive'].forEach(x => { const b = document.getElementById('acc-btn-' + x); if (b) b.classList.toggle('on', x === a); });
 }
+function hqbDD(id, force) {
+    document.querySelectorAll('.hqb-dd.open').forEach(d => { if (d.id !== id) d.classList.remove('open'); });
+    const d = document.getElementById(id); if (!d) return;
+    hqbDDSync(); d.classList.toggle('open', force == null ? !d.classList.contains('open') : force);
+    hqbDDMark();
+}
+function hqbDDMark() { document.querySelectorAll('.dd-open').forEach(x => x.classList.remove('dd-open')); document.querySelectorAll('.hqb-dd.open').forEach(d => { const r = d.closest('.set-row'), g = d.closest('.set-group'); if (r) r.classList.add('dd-open'); if (g) g.classList.add('dd-open'); }); }
+function hqbDDSync() {
+    document.querySelectorAll('.hqb-dd').forEach(d => { const on = d.querySelector('.hqb-dd-m button.on') || d.querySelector('.hqb-dd-m button'); const v = d.querySelector('.hqb-dd-v'); if (on && v) { v.innerHTML = on.innerHTML; v.lang = on.getAttribute('lang') || ''; } });
+}
+document.addEventListener('click', e => {
+    const dd = e.target.closest && e.target.closest('.hqb-dd');
+    if (dd && e.target.closest('.hqb-dd-m button')) { setTimeout(() => { hqbDDSync(); dd.classList.remove('open'); hqbDDMark(); }, 60); return; }
+    if (!dd) { document.querySelectorAll('.hqb-dd.open').forEach(d => d.classList.remove('open')); hqbDDMark(); }
+}, true);
+(function () { const init = () => { hqbDDSync(); try { const mo = new MutationObserver(() => hqbDDSync()); document.querySelectorAll('.hqb-dd-m').forEach(m => mo.observe(m, { subtree: true, attributes: true, attributeFilter: ['class'] })); } catch (e) {} }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0); })();
 function hqbSetAccent(a) {
     try { localStorage.setItem('hqb_accent', a); } catch (e) {}
     try { playClickSound(); } catch (e) {}
@@ -2051,24 +2077,26 @@ try { hqbApplyAccent(); } catch (e) {}
                     <button id="theme-btn-day" onclick="hqbSetTheme('day')"><i class="fa-solid fa-sun"></i>نهار</button>
                 </div>
             </div>
-            <div class="set-row lang-row">
+            <div class="set-row">
                 <span class="set-ic"><i class="fa-solid fa-palette"></i></span>
                 <span class="set-tx"><b>لون التطبيق</b></span>
-                <div class="theme-switch acc-switch">
+                <div class="hqb-dd" id="dd-acc"><div class="theme-switch hqb-dd-t"><button onclick="playClickSound(); hqbDD('dd-acc')"><span class="hqb-dd-v"></span><i class="fa-solid fa-chevron-down hqb-dd-c"></i></button></div>
+                <div class="theme-switch acc-switch hqb-dd-m">
                     <button id="acc-btn-teal" onclick="hqbSetAccent('teal')"><i class="acc-dot" style="background:#3FB3AA"></i>فيروزي</button>
                     <button id="acc-btn-olive" onclick="hqbSetAccent('olive')"><i class="acc-dot" style="background:#7FA34A"></i>زيتوني</button>
                     <button id="acc-btn-gold" onclick="hqbSetAccent('gold')"><i class="acc-dot" style="background:#D4A84F"></i>ذهبي</button>
-                </div>
+                </div></div>
             </div>
-            <div class="set-row lang-row">
+            <div class="set-row">
                 <span class="set-ic"><i class="fa-solid fa-language"></i></span>
                 <span class="set-tx"><b class="lang-switch">اللغة • Language</b></span>
-                <div class="theme-switch lang-switch">
+                <div class="hqb-dd" id="dd-lang"><div class="theme-switch hqb-dd-t"><button onclick="playClickSound(); hqbDD('dd-lang')"><span class="hqb-dd-v lang-switch"></span><i class="fa-solid fa-chevron-down hqb-dd-c"></i></button></div>
+                <div class="theme-switch lang-switch hqb-dd-m">
                     <button id="lang-btn-ar" onclick="hqbSetLang('ar')">العربية</button>
                     <button id="lang-btn-ku" onclick="hqbSetLang('ku')" lang="ckb">کوردی</button>
                     <button id="lang-btn-fa" onclick="hqbSetLang('fa')" lang="fa">فارسی</button>
                     <button id="lang-btn-en" onclick="hqbSetLang('en')" lang="en">English</button>
-                </div>
+                </div></div>
             </div>
         </div>
 
