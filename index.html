@@ -6407,20 +6407,22 @@ function mushafBrList() {
     const pref = MUSHAF_BR[mushafReciter];
     return pref ? [pref].concat(base.filter(b => b !== pref)) : base;
 }
-function mushafMakeAudio(g, isCurrent) {
-    const brs = mushafBrList();
+// مصدر احتياطي ثانٍ للتلاوة إذا تعذّر الأول
+const MUSHAF_EVERYAYAH = { 'ar.alafasy': 'Alafasy_128kbps', 'ar.abdulbasitmurattal': 'Abdul_Basit_Murattal_192kbps', 'ar.husary': 'Husary_128kbps', 'ar.minshawi': 'Minshawy_Murattal_128kbps', 'ar.mahermuaiqly': 'MaherAlMuaiqly128kbps' };
+function mushafMakeAudio(g, isCurrent, s, a) {
     const rec = mushafReciter;
+    const urls = mushafBrList().map(b => `https://cdn.islamic.network/quran/audio/${b}/${rec}/${g}.mp3`);
+    if (MUSHAF_EVERYAYAH[rec] && s && a) urls.splice(1, 0, `https://everyayah.com/data/${MUSHAF_EVERYAYAH[rec]}/${String(s).padStart(3, '0')}${String(a).padStart(3, '0')}.mp3`);
     let i = 0;
     const el = new Audio();
     el.preload = 'auto';
-    const url = b => `https://cdn.islamic.network/quran/audio/${b}/${rec}/${g}.mp3`;
     el.onerror = () => {
         i++;
-        if (i < brs.length) { el.src = url(brs[i]); el.load(); if (el._play) el.play().catch(() => {}); }
+        if (i < urls.length) { el.src = urls[i]; el.load(); if (el._play) el.play().catch(() => {}); }
         else if (el._play) { showToast('تعذر تشغيل الصوت، تأكد من الإنترنت'); mushafStopAudio(); }
     };
-    el.oncanplay = () => { if (MUSHAF_BR[rec] !== brs[i]) { MUSHAF_BR[rec] = brs[i]; hqbSaveLS('hqb_mushaf_br', MUSHAF_BR); } };
-    el.src = url(brs[0]);
+    el.oncanplay = () => { const m = urls[i].match(/audio\/(\d+)\//); if (m && MUSHAF_BR[rec] !== +m[1]) { MUSHAF_BR[rec] = +m[1]; hqbSaveLS('hqb_mushaf_br', MUSHAF_BR); } };
+    el.src = urls[0];
     el.load();
     return el;
 }
@@ -6434,16 +6436,16 @@ function mushafPlayFrom(idx) {
     const ay = data.ayahs[idx];
     let el;
     if (mushafNext && mushafNext.idx === idx && mushafNext.rec === mushafReciter && mushafNext.s === mushafState.surah) el = mushafNext.el;
-    else { if (mushafNext) { try { mushafNext.el.pause(); mushafNext.el.removeAttribute('src'); } catch (e) {} } el = mushafMakeAudio(ay.g); }
+    else { if (mushafNext) { try { mushafNext.el.pause(); mushafNext.el.removeAttribute('src'); } catch (e) {} } el = mushafMakeAudio(ay.g, true, mushafState.surah, ay.a); }
     mushafNext = null;
     mushafAudio = el;
     mushafState.playing = true;
     mushafState.playIdx = idx;
     el._play = true;
     el.onended = () => { if (mushafState.playing && mushafAudio === el) mushafPlayFrom(idx + 1); };
-    el.play().catch(() => {});
+    el.play().catch(err => { if (err && err.name === 'NotAllowedError') { showToast('اضغط زر التشغيل مرة أخرى'); mushafStopAudio(); } });
     const nx = data.ayahs[idx + 1];
-    if (nx) mushafNext = { idx: idx + 1, rec: mushafReciter, s: mushafState.surah, el: mushafMakeAudio(nx.g) };
+    if (nx) mushafNext = { idx: idx + 1, rec: mushafReciter, s: mushafState.surah, el: mushafMakeAudio(nx.g, false, mushafState.surah, nx.a) };
     document.querySelectorAll('#mushaf-read-body .playing').forEach(x => x.classList.remove('playing'));
     const card = document.getElementById('ayah-' + ay.a);
     if (card) card.classList.add('playing');
