@@ -6412,15 +6412,20 @@ const MUSHAF_EVERYAYAH = { 'ar.alafasy': 'Alafasy_128kbps', 'ar.abdulbasitmuratt
 function mushafMakeAudio(g, isCurrent, s, a) {
     const rec = mushafReciter;
     const urls = mushafBrList().map(b => `https://cdn.islamic.network/quran/audio/${b}/${rec}/${g}.mp3`);
-    if (MUSHAF_EVERYAYAH[rec] && s && a) urls.splice(1, 0, `https://everyayah.com/data/${MUSHAF_EVERYAYAH[rec]}/${String(s).padStart(3, '0')}${String(a).padStart(3, '0')}.mp3`);
-    let i = 0;
+    if (MUSHAF_EVERYAYAH[rec] && s && a) urls.unshift(`https://everyayah.com/data/${MUSHAF_EVERYAYAH[rec]}/${String(s).padStart(3, '0')}${String(a).padStart(3, '0')}.mp3`);
+    let i = 0, guard = null;
     const el = new Audio();
     el.preload = 'auto';
-    el.onerror = () => {
+    const next = () => {
+        clearTimeout(guard);
         i++;
-        if (i < urls.length) { el.src = urls[i]; el.load(); if (el._play) el.play().catch(() => {}); }
+        if (i < urls.length) { el.src = urls[i]; el.load(); if (el._play) { el.play().catch(() => {}); el._arm(); } }
         else if (el._play) { showToast('تعذر تشغيل الصوت، تأكد من الإنترنت'); mushafStopAudio(); }
     };
+    // إذا علِق المصدر ولم يبدأ الصوت خلال ٨ ثوانٍ ننتقل للمصدر التالي
+    el._arm = () => { clearTimeout(guard); guard = setTimeout(() => { if (el._play && el.paused === false && el.currentTime > 0) return; if (el._play && mushafAudio === el) next(); }, 8000); };
+    el.addEventListener('playing', () => clearTimeout(guard));
+    el.onerror = next;
     el.oncanplay = () => { const m = urls[i].match(/audio\/(\d+)\//); if (m && MUSHAF_BR[rec] !== +m[1]) { MUSHAF_BR[rec] = +m[1]; hqbSaveLS('hqb_mushaf_br', MUSHAF_BR); } };
     el.src = urls[0];
     el.load();
@@ -6444,6 +6449,7 @@ function mushafPlayFrom(idx) {
     el._play = true;
     el.onended = () => { if (mushafState.playing && mushafAudio === el) mushafPlayFrom(idx + 1); };
     el.play().catch(err => { if (err && err.name === 'NotAllowedError') { showToast('اضغط زر التشغيل مرة أخرى'); mushafStopAudio(); } });
+    if (el._arm) el._arm();
     const nx = data.ayahs[idx + 1];
     if (nx) mushafNext = { idx: idx + 1, rec: mushafReciter, s: mushafState.surah, el: mushafMakeAudio(nx.g, false, mushafState.surah, nx.a) };
     document.querySelectorAll('#mushaf-read-body .playing').forEach(x => x.classList.remove('playing'));
@@ -9550,7 +9556,7 @@ function mpRecLabel() {
 function mpOpenReciters() {
     const row = r => {
         const on = r.id === mushafReciter;
-        return `<button onclick="mpPickRec('${hqbSafeId(r.id)}')" class="mp-rec-row ${on ? 'on' : ''}">
+        return `<button onclick="mpPickRec('${String(r.id).replace(/[^\w.\-]/g, '')}')" class="mp-rec-row ${on ? 'on' : ''}">
             <span class="mp-rec-av">${escapeHTML((r.ar).trim().charAt(0))}</span>
             <span class="mp-rec-tx"><b>${escapeHTML(r.ar)}</b><small>${r.type === 'surah' ? escapeHTML(r.note || 'تلاوة السورة كاملة') : 'آية بآية مع تظليل الآية'}</small></span>
             ${on ? '<i class="fa-solid fa-circle-check mp-rec-ck"></i>' : ''}
