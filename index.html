@@ -6086,7 +6086,9 @@ function stripBasmala(text, s) {
     return text;
 }
 
+let hqbMpDirect = false, hqbMpOpenedAt = 0;
 function openMushaf() {
+    hqbMpOpenedAt = Date.now(); hqbMpDirect = false;
     openModal('mushaf-modal');
     mushafApplyLang();
     mushafShowList();
@@ -6114,9 +6116,13 @@ async function mushafUpdateDlLabel() {
 }
 
 function mushafBack() {
-    if (!document.getElementById('mushaf-read-view').classList.contains('hidden')) { mushafShowList(); return; }
+    const reading = !document.getElementById('mushaf-read-view').classList.contains('hidden');
+    // فُتحت القراءة من القائمة: الرجوع للقائمة. فُتحت مباشرة (ختمتي/أكمل القراءة): الرجوع لمكان الفتح
+    if (reading && !hqbMpDirect) { mushafShowList(); return; }
+    if (reading) mushafStopAudio();
+    hqbMpDirect = false;
     closeModal('mushaf-modal');
-    openModal('app-sections-fullscreen-modal');
+    if (hqbSecTrail) openModal('app-sections-fullscreen-modal');
 }
 
 function mushafShowList() {
@@ -6250,6 +6256,7 @@ async function mushafFetchTr(s, data) {
 
 let mpPendingWord = 0;
 async function mushafOpenSurah(s, ayah, word) {
+    { const lv = document.getElementById('mushaf-list-view'); if (lv && !lv.classList.contains('hidden')) hqbMpDirect = (Date.now() - hqbMpOpenedAt < 400); }
     if (!hqbKhKeep) hqbKhSession = false;
     hqbKhKeep = false;
     mpPendingAyah = ayah || null;
