@@ -1702,7 +1702,7 @@ const HQB_ACCENT_MAPS = { teal: {"#8FBFE3":"#EFE7D6","#B9D8EE":"#F3ECDD","#E3ECE
 // ألوان اللمسة (الأيقونات والأزرار) فقط، بدون الخلفيات
 const HQB_ACCENT_KEYS = ['#D4A84F', '#E8C77A', '#E9C778', '#C9A75E', '#B88A35', '#F0CF7E', '#C9973F', '#946512', '#8A6417', '#8A6B1F'];
 const HQB_ACCENT_SKIP = /\.(mp|rd|kh|art|pt-art|zt-art)-|\.mp\b|quran|ayah|mushaf-read|reading-modal|rd-modal|wpv-|wpx-|lib-cv|lib-cvimg|lib-art|lib-badge|lib-bm|lib-row|bk-|fx-|lib-book|lib-name|lib-auth|lib-empty/i;
-function hqbAccent() { try { const a = localStorage.getItem('hqb_accent'); return (a === 'gold' || a === 'olive' || a === 'teal') ? a : 'teal'; } catch (e) { return 'teal'; } }
+function hqbAccent() { try { const a = localStorage.getItem('hqb_accent'); return (a === 'gold' || a === 'olive' || a === 'teal') ? a : 'gold'; } catch (e) { return 'gold'; } }
 function hqbAccentRecolor(css, map) {
     const h2t = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
     const pairs = Object.keys(map).map(k => [k, map[k], h2t(k), h2t(map[k])]);
