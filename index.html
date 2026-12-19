@@ -4112,7 +4112,6 @@ const HQB_BOOKS = [
     { id: 'barzakh', title: 'تحت أجنحة البرزخ', author: 'عبد الرزاق الحجامي', cat: 'متفرقات', vols: 1, pages: 134, src: 'books/barzakh.json', note: 'مراجَع على الطبعة الأولى', titled: true, cover: 'books/covers/barzakh.webp', color: '#222' },
     { id: 'rihla', title: 'رحلة عشق', author: 'الشيخ علي المياحي', cat: 'متفرقات', vols: 1, pages: 59, src: 'books/rihla.json', note: 'رواية', titled: true, cover: 'books/covers/rihla.webp', color: '#5A1F24' },
     { id: 'ghayba', title: 'كتاب الغيبة', author: 'الشيخ الطوسي', cat: 'العقائد', vols: 1, pages: 474, src: 'books/ghayba.json', titled: true, cover: 'books/covers/ghayba.webp', color: '#1C2A4A' },
-    { id: 'umma', title: 'موسوعة أمتنا', author: '', cat: 'متفرقات', vols: 1, note: 'قريباً', titled: true, cover: 'books/covers/umma.webp', color: '#1F4A2E' },
     { id: 'anwar', title: 'الأنوار', author: '', cat: 'متفرقات', vols: 1, note: 'قريباً', titled: true, cover: 'books/covers/anwar.webp', color: '#8A7A55' }
 ];
 (function () { try { const g = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }; const m = g('hqb_mushaf_marks'); if (Array.isArray(m) && m.length > 1) localStorage.setItem('hqb_mushaf_marks', JSON.stringify(m.slice(0, 1))); const b = g('hqb_lib_marks'); if (b && typeof b === 'object') { let ch = false; for (const k in b) if (Array.isArray(b[k]) && b[k].length > 1) { b[k] = b[k].slice(-1); ch = true; } if (ch) localStorage.setItem('hqb_lib_marks', JSON.stringify(b)); } } catch (e) {} })();
